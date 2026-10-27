@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Sift</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <header class="top">
+    <a href="#home" class="brand" id="brandLink" aria-label="Sift home">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <span>Sift</span>
+    </a>
+    <button class="icon-btn" id="settingsBtn" type="button" aria-label="Settings" title="Settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+  </header>
+
+  <!-- ===================== Home ===================== -->
+  <main id="homeView" class="view">
+    <section class="controls">
+      <button class="btn primary" id="analysePage" type="button">Read this page and analyse</button>
+      <button class="link-btn" id="togglePaste" type="button" aria-expanded="false">Paste ingredients instead</button>
+
+      <div id="pasteBox" class="paste" hidden>
+        <label for="manualName">Product name</label>
+        <input id="manualName" type="text" placeholder="e.g. Hydrating Hyaluronic Acid Serum" autocomplete="off">
+        <label for="manualIngredients">Ingredient list</label>
+        <textarea id="manualIngredients" rows="5" placeholder="Aqua, Glycerin, Niacinamide, …"></textarea>
+        <button class="btn primary" id="analysePaste" type="button">Analyse pasted list</button>
+      </div>
+
+      <fieldset class="profile">
+        <legend>My skin is</legend>
+        <div class="pills" id="profilePills">
+          <label><input type="radio" name="profile" value="balanced" checked><span>Balanced</span></label>
+          <label><input type="radio" name="profile" value="dry"><span>Dry</span></label>
+          <label><input type="radio" name="profile" value="oily"><span>Oily</span></label>
+          <label><input type="radio" name="profile" value="combination"><span>Combination</span></label>
+          <label><input type="radio" name="profile" value="sensitive"><span>Sensitive</span></label>
+          <label><input type="radio" name="profile" value="acne"><span>Acne-prone</span></label>
+        </div>
+      </fieldset>
+
+      <details class="notes">
+        <summary>Anything else Sift should know?</summary>
+        <textarea id="notes" rows="2" placeholder="e.g. allergic to lanolin, using tretinoin, pregnant, eczema on cheeks"></textarea>
+      </details>
+    </section>
+
+    <p id="status" class="status" role="status" hidden></p>
+
+    <section id="result" class="result" hidden>
+      <div class="product">
+        <h2 id="productName"></h2>
+        <p class="product-meta" id="productMeta"></p>
+      </div>
+
+      <p class="verdict" id="verdict"></p>
+
+      <div class="score-row">
+        <div class="score">
+          <span class="score-num" id="fitScore">–</span>
+          <span class="score-label" id="fitLabel">fit for balanced skin</span>
+        </div>
+        <div class="confidence">
+          <span class="conf-badge" id="confBadge">medium confidence</span>
+          <span class="conf-why" id="confWhy"></span>
+        </div>
+      </div>
+
+      <ul class="highlights" id="highlights"></ul>
+
+      <section class="dims" aria-label="Formula profile">
+        <h3>Formula profile</h3>
+        <div id="dims"></div>
+      </section>
+
+      <section class="ingredients" aria-label="Ingredients">
+        <h3>Ingredients <span class="count" id="ingCount"></span></h3>
+        <p class="legend"><i class="dot beneficial"></i>beneficial <i class="dot neutral"></i>neutral <i class="dot caution"></i>caution <i class="dot unknown"></i>unknown</p>
+        <ul id="ingList"></ul>
+      </section>
+
+      <section class="cautions" id="cautionsWrap" hidden>
+        <h3>Worth knowing</h3>
+        <ul id="cautions"></ul>
+      </section>
+
+      <p class="tip" id="tip" hidden></p>
+      <p class="pro-check" id="proCheck" hidden>Your extra details mean a pharmacist, GP or dermatologist is the right person to confirm this is suitable.</p>
+
+      <footer class="result-foot">
+        <span id="resultMeta"></span>
+        <button class="link-btn" id="reanalyse" type="button">Analyse again</button>
+        <p class="disclaimer">Sift reads the printed ingredient list only. It can't see concentrations, and it isn't medical advice. Patch test anything new.</p>
+      </footer>
+    </section>
+
+    <section id="recent" class="recent" hidden>
+      <h3>Recent</h3>
+      <ul id="recentList"></ul>
+    </section>
+
+    <section id="welcome" class="welcome" hidden>
+      <p>Open a skincare product page, then press <strong>Read this page and analyse</strong>. Sift finds the ingredient list, sends it to Gemini with your skin profile, and explains the result.</p>
+      <p>You can also highlight an ingredient list on any page, right-click, and choose <strong>Analyse selected ingredients with Sift</strong>.</p>
+    </section>
+  </main>
+
+  <!-- ===================== Settings ===================== -->
+  <main id="settingsView" class="view" hidden>
+    <h2>Settings</h2>
+
+    <label for="apiKey">Gemini API key</label>
+    <div class="key-row">
+      <input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…">
+      <button class="icon-btn" id="showKey" type="button" aria-label="Show key" title="Show key">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="2.8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+      </button>
+    </div>
+    <p class="help">Create a free key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. It's stored only in this browser and sent only to Google.</p>
+
+    <label for="model">Model</label>
+    <div class="key-row">
+      <select id="model"></select>
+      <button class="btn secondary" id="refreshModels" type="button">Load list</button>
+    </div>
+    <p class="help" id="modelHelp">Flash models are free and fast. Press Load list after saving a key to see what your key can use.</p>
+
+    <div class="settings-actions">
+      <button class="btn primary" id="saveSettings" type="button">Save</button>
+      <button class="btn secondary" id="testSettings" type="button">Test connection</button>
+    </div>
+    <p id="settingsStatus" class="status" role="status" hidden></p>
+
+    <h3>Stored results</h3>
+    <p class="help">Analyses are cached so repeat visits don't use your quota. <span id="cacheCount"></span></p>
+    <button class="btn secondary" id="clearCache" type="button">Clear cached results</button>
+
+    <h3>About</h3>
+    <p class="help">Sift extracts the ingredient list from the page you're viewing, then asks Gemini to assess it against your skin profile. The score is a suitability estimate from the printed INCI list, not a safety rating. Nothing is collected by Sift itself.</p>
+  </main>
+
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>
